@@ -2,6 +2,7 @@ import type { ProductRecord } from "@/models/Product";
 import type { DailyRegisterRecord, RegisterItemRecord } from "@/models/DailyRegister";
 import type { CardClosingRecord } from "@/models/CardClosing";
 import type { ExpenseRecord } from "@/models/Expense";
+import type { CompanyRecord } from "@/models/Company";
 import type { InvoiceRecord } from "@/models/Invoice";
 import type { SaleRecord } from "@/models/Sale";
 import type { FiscalSettingsRecord } from "@/models/FiscalSettings";
@@ -11,6 +12,7 @@ import type {
   ProductFiscalDTO,
   SaleDTO,
   ClosingDTO,
+  CompanyDTO,
   ExpenseDTO,
   InvoiceDTO,
   PartyDTO,
@@ -113,6 +115,10 @@ export function toPartyDTO(p: PartyDTO): PartyDTO {
     cep: p.cep ?? "",
     phone: p.phone ?? "",
   };
+}
+
+export function toCompanyDTO(c: CompanyRecord): CompanyDTO {
+  return { id: String(c._id), name: c.name, doc: c.doc };
 }
 
 export function toInvoiceDTO(i: InvoiceRecord): InvoiceDTO {

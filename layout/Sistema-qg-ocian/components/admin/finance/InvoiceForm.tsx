@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import { ChevronDown, Plus, Search, Trash2 } from "lucide-react";
 import { Modal } from "@/components/Modal";
 import { toast } from "@/components/Toaster";
+import { BLANK_PARTY, emitterChoices } from "@/lib/companies";
 import { TIMEZONE, todayKey } from "@/lib/date";
 import {
   CRT_LABELS,
@@ -20,27 +21,11 @@ import {
   parseAccessKey,
 } from "@/lib/fiscal";
 import { centsToInput, formatBRL, parseBRL } from "@/lib/money";
-import type { InvoiceDTO, InvoiceKind, PartyDTO } from "@/lib/types";
+import type { CompanyDTO, InvoiceDTO, InvoiceKind, PartyDTO } from "@/lib/types";
 import { ConfirmFooter, Field, FormError, inputClass, parseQty } from "./ui";
 
 export type InvoicePayload = Omit<InvoiceDTO, "id" | "cNF" | "totalCents" | "items"> & {
   items: Omit<InvoiceDTO["items"][number], "totalCents">[];
-};
-
-const BLANK_PARTY: PartyDTO = {
-  doc: "",
-  name: "",
-  ie: "",
-  crt: "3",
-  ieIndicator: "9",
-  street: "",
-  number: "",
-  district: "",
-  cityCode: "",
-  city: "",
-  uf: "SP",
-  cep: "",
-  phone: "",
 };
 
 /** Destinatário padrão = a loja (mesmos dados do XML de referência em docs/ref). */
@@ -243,13 +228,14 @@ function Section({ title, children, aside }: { title: string; children: React.Re
 type Props = {
   open: boolean;
   initial: InvoiceDTO | null;
+  companies: CompanyDTO[];
   emitters: PartyDTO[];
   lastRecipient: PartyDTO | null;
   onClose: () => void;
   onSubmit: (payload: InvoicePayload) => Promise<void>;
 };
 
-export function InvoiceForm({ open, initial, emitters, lastRecipient, onClose, onSubmit }: Props) {
+export function InvoiceForm({ open, initial, companies, emitters, lastRecipient, onClose, onSubmit }: Props) {
   const [kind, setKind] = useState<InvoiceKind>("fiscal");
   const [model, setModel] = useState<"55" | "65">("55");
   const [series, setSeries] = useState("1");
@@ -329,6 +315,17 @@ export function InvoiceForm({ open, initial, emitters, lastRecipient, onClose, o
   const keyDigits = cleanDoc(accessKey);
   const keyStatus = keyDigits.length === 0 ? null : keyDigits.length < 44 ? `${keyDigits.length}/44` : isValidAccessKey(keyDigits) ? "ok" : "invalid";
 
+  const choices = useMemo(() => emitterChoices(companies, emitters), [companies, emitters]);
+  const emitterOptions = [...choices.companies, ...choices.others];
+  // mostra no seletor o emitente que está no formulário (-1 = preenchido à mão)
+  const selectedEmitter = emitterOptions.findIndex((o) => o.doc === emitter.doc && o.name === emitter.name);
+  const emitterOption = (em: PartyDTO, i: number) => (
+    <option key={`${em.doc}-${em.name}`} value={i}>
+      {em.name}
+      {em.doc ? ` · ${formatDoc(em.doc)}` : ""}
+    </option>
+  );
+
   const onKeyChange = (raw: string) => {
     const v = cleanDoc(raw).slice(0, 44);
     setAccessKey(v);
@@ -337,15 +334,13 @@ export function InvoiceForm({ open, initial, emitters, lastRecipient, onClose, o
     setModel(k.model === "65" ? "65" : "55");
     setSeries(String(k.series));
     setNumber(String(k.number));
-    const known = emitters.find((e) => cleanDoc(e.doc).padStart(14, "0") === k.emitterDoc);
+    const known = emitterOptions.find((e) => cleanDoc(e.doc).padStart(14, "0") === k.emitterDoc);
     // emitente pessoa física aparece na chave como "000" + CPF
     const doc = isValidCNPJ(k.emitterDoc) ? k.emitterDoc : k.emitterDoc.slice(3);
     setEmitter((e) => known ?? { ...e, doc, uf: k.uf ?? e.uf });
     if (!issueDate.startsWith(k.yearMonth)) setIssueDate(`${k.yearMonth}-01`);
     toast(known ? `Chave lida · emitente ${known.name}` : "Chave lida: modelo, série, número e CNPJ preenchidos.");
   };
-
-  const emitterOptions = useMemo(() => emitters.filter((e) => e.name), [emitters]);
 
   const updateItem = (i: number, patch: Partial<ItemForm>) => setItems((list) => list.map((it, j) => (j === i ? { ...it, ...patch } : it)));
 
@@ -476,32 +471,23 @@ export function InvoiceForm({ open, initial, emitters, lastRecipient, onClose, o
           </div>
         </Section>
 
-        <Section
-          title="Emitente (quem vendeu)"
-          aside={
-            emitterOptions.length > 0 && (
-              <label className="flex items-center gap-2 text-sm">
-                <span className="text-muted">Já cadastrado:</span>
-                <select
-                  className="rounded-lg border border-line bg-bg px-2 py-1.5 text-sm"
-                  value=""
-                  onChange={(e) => {
-                    const chosen = emitterOptions[Number(e.target.value)];
-                    if (chosen) setEmitter(chosen);
-                  }}
-                >
-                  <option value="">Escolher…</option>
-                  {emitterOptions.map((em, i) => (
-                    <option key={`${em.doc}-${em.name}`} value={i}>
-                      {em.name}
-                      {em.doc ? ` · ${formatDoc(em.doc)}` : ""}
-                    </option>
-                  ))}
-                </select>
-              </label>
-            )
-          }
-        >
+        <Section title="Emitente (quem vendeu)">
+          <Field label="Empresa cadastrada">
+            <select
+              className={inputClass}
+              value={selectedEmitter < 0 ? "" : selectedEmitter}
+              onChange={(e) => setEmitter(e.target.value === "" ? BLANK_PARTY : emitterOptions[Number(e.target.value)])}
+            >
+              <option value="">Selecione ou preencha abaixo…</option>
+              {choices.companies.length > 0 && <optgroup label="Empresas cadastradas">{choices.companies.map(emitterOption)}</optgroup>}
+              {choices.others.length > 0 && (
+                <optgroup label="De notas anteriores">{choices.others.map((em, i) => emitterOption(em, choices.companies.length + i))}</optgroup>
+              )}
+            </select>
+            {companies.length === 0 && (
+              <span className="mt-1 block text-xs text-muted">Cadastre em Admin → Empresas para selecionar aqui.</span>
+            )}
+          </Field>
           <PartyFields idPrefix="emit" value={emitter} onChange={setEmitter} role="emitter" />
         </Section>
 

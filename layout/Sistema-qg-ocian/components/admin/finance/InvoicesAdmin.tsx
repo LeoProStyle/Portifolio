@@ -205,6 +205,7 @@ export function InvoicesAdmin() {
       <InvoiceForm
         open={formOpen}
         initial={editing}
+        companies={data?.companies ?? []}
         emitters={data?.emitters ?? []}
         lastRecipient={data?.lastRecipient ?? null}
         onClose={() => setFormOpen(false)}

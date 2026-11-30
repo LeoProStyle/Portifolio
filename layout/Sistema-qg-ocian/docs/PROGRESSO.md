@@ -3,7 +3,7 @@
 > **Documento vivo de acompanhamento.** Ler ANTES de qualquer tarefa e atualizar DEPOIS de cada uma.
 > Regra: marcar `[x]` só quando a tarefa estiver feita **e verificada** (build/teste/tela conferida).
 
-**Última atualização:** 2026-11-17
+**Última atualização:** 2026-11-30
 **Fase atual:** Fases 1–4 + Financeiro (4F) em produção (informado pelo usuário em 2026-11-17, produtos reais cadastrados) · Fase 5 (Vendas) implementada localmente, aguardando publicação
 **Próximo passo:** publicar a Fase 5 → `npm run db:init` no banco da loja → (quando for usar o fiscal) conta na Focus NFe + token de homologação
 
@@ -19,6 +19,7 @@
 | **Admin** (`/admin`) | Dono | Cadastrar, editar, ativar/desativar e remover produtos |
 | **Fechamentos** (`/admin/fechamentos`) | Dono | Valor da maquininha por dia (débito/crédito/PIX/voucher + taxas), conferência com a Saída, exporta Excel com TOTAL |
 | **Despesas** (`/admin/despesas`) | Dono | Despesas, compras no cartão de crédito (parcelas) e suprimentos; exporta Excel com TOTAL e resumo por tipo |
+| **Empresas** (`/admin/empresas`) | Dono | Cadastro das empresas de quem a loja compra (nome + CNPJ); no cupom é só selecionar e os dados aparecem |
 | **Cupons** (`/admin/cupons`) | Dono | Cupons fiscais e não fiscais recebidos; XML no layout NF-e 4.00 igual a `docs/ref/` (um a um ou .zip do mês) |
 | **Dashboard** (`/dashboard`) | Dono | Desempenho por dia e produtos mais vendidos |
 
@@ -67,6 +68,8 @@ AUTH_SECRET=                    # ⚠️ hoje tem 8 caracteres — trocar por 32
 **`invoices`** — `kind fiscal|nao_fiscal`, `model 55|65`, `series`, `number`, `issueDate`, `issueTime`, `natOp`, `accessKey` (opcional), `cNF`, `emitter`/`recipient` (doc, nome, IE, CRT/indIEDest, endereço com código IBGE), `items[]` (código, EAN, NCM, CEST, CFOP, unidade, qtd 4 casas, unitário, total), `payments[]` (tPag + valor), `totalCents`, `notes`
 - Cupom fiscal é único por emitente+modelo+série+número (409). Soma dos pagamentos tem de ser igual ao total.
 - XML: `lib/fiscal.ts` → `buildInvoiceXml`. Campos fixos (tpAmb=2, tpNF, idDest… iguais ao XML de referência) em `XML_FIXED`. Chave de acesso: a informada (validada) ou calculada com DV módulo 11. Aceita CNPJ alfanumérico.
+
+**`companies`** — `name`, `doc` (CNPJ sem máscara, único). Só preenche o emitente do cupom; o cupom guarda a própria cópia (editar/apagar a empresa não muda notas antigas)
 
 **`sales`** (Fase 5) — `number` (sequencial, único), `clientRef` (único — clique duplo não duplica), `date`, `kind nao_fiscal|fiscal`, `items[]` (cópia de nome/preço + dados fiscais se fiscal), `totalCents`, `payments[]` (tPag), `receivedCents`/`changeCents`, `customerDoc`, `status concluida|cancelada`, `cancelReason`, `createdBy`, `fiscal{status pendente|autorizada|rejeitada|erro|cancelada, ref, chave, protocolo, URLs, tentativas}`
 - **`counters`** (número da venda), **`fiscalsettings`** (documento único: empresa + padrões), **`productfiscals`** (NCM/CFOP/CEST/unidade/origem/CSOSN por produto — separado de `products` para não mexer no Admin)
@@ -141,6 +144,8 @@ tests/core.test.ts   # vitest
 - [x] 4F.7 XML no mesmo layout do `docs/ref` (teste compara a sequência de tags) · download por cupom ou .zip do mês com planilha-resumo
 - [x] 4F.8 Verificado: 41 testes unitários ✅ · e2e da API 35 checagens ✅ · lint ✅ · tsc ✅ · build ✅ · telas em 1280px e 390px ✅
 
+- [x] 4F.9 Empresas (`/admin/empresas`): cadastrar, editar, apagar e buscar; CNPJ validado e sem repetição. No cupom, o seletor "Empresa cadastrada" preenche nome e CNPJ (e IE/endereço, se já houver nota dela)
+
 ### Fase 5 — Vendas + cupom (implementada localmente)
 > Design: [specs/2026-11-17-vendas-design.md](superpowers/specs/2026-11-17-vendas-design.md) · Plano: [plans/2026-11-17-vendas.md](superpowers/plans/2026-11-17-vendas.md)
 
@@ -177,12 +182,14 @@ tests/core.test.ts   # vitest
 | 2026-11-13 | Cupom: endereço do emitente/destinatário (CEP, logradouro, número, bairro, município, cód. IBGE) 100% opcional, inclusive no fiscal. Sem cód. IBGE o XML usa o do destinatário ou 3550308; tags continuam todas presentes. Placeholders viraram "Opcional" | 43 testes ✅ (2 novos) · tsc/lint ✅ |
 | 2026-11-17 | Fase 5 desenhada e planejada: caixa em `/vendas` (coleção `sales`), seletor Não fiscal/Fiscal, comprovante 80 mm, NFC-e via provedor (Focus NFe) atrás de interface, configuração fiscal em `/vendas/config` (só dono). Outras abas não mudam | Decisões do usuário: só a aba Vendas; caminho B (provedor) após comparar com emissão direta; dados fiscais dentro de Vendas; sem desconto na v1. Só documentação |
 | 2026-11-17 | **Fase 5 implementada:** caixa, pagamento dividido/troco, comprovante 80 mm, Vendas do dia, cancelamento (staff só no dia; NFC-e com motivo ≥ 15 e até 30 min), Configuração fiscal, provedor Focus NFe + simulado. Preço sempre do banco; `clientRef` evita venda dupla; "Tentar de novo" consulta o provedor antes de reenviar. Única mudança fora de Vendas: tirada a etiqueta "BREVE" do menu | 77 testes ✅ · e2e 31/31 ✅ · lint/tsc/build ✅ · telas 1280/390 ✅. Revisão final achou e corrigiu: cancelar venda com NFC-e "sem resposta" agora confirma no provedor e cancela a nota lá também. Campos da Focus conferidos na doc oficial (troco, PIS/COFINS e CEST não constam do schema → não enviados) |
+| 2026-11-30 | **Empresas no Admin** (nome + CNPJ) e seleção no cupom. Abas do Admin passam a quebrar linha no celular (a 5ª aba escondia "Cupons") | 83 testes (6 novos) ✅ · e2e da API 15/15 em MongoDB local temporário ✅ · lint/tsc/build ✅ · telas 1440px e 390px ✅ |
 
 ## 7. Pendências / dúvidas em aberto
 - Financeiro: rodar `npm run db:init` uma vez no banco da loja para criar as coleções `cardclosings`, `expenses` e `invoices` com os índices (o índice único de cupom fiscal depende disso).
 - XML dos cupons usa `tpAmb=2` e impostos zerados, exatamente como o XML de referência. Se o contador pedir ICMS/PIS/COFINS reais ou `tpAmb=1`, ajustar `XML_FIXED`/`buildInvoiceXml` em `lib/fiscal.ts`.
 - Ideia (não pedida): importar XML de NF-e recebida para preencher o cupom automaticamente.
 - ⚠️ `AUTH_SECRET` atual tem só 8 caracteres — gerar uma de 32+ antes de publicar (comando no `.env.example`).
+- Empresas: o `db:init` também cria `companies` (o índice único de CNPJ é criado sozinho no primeiro cadastro, se faltar).
 - Vendas: rodar `npm run db:init` no banco da loja (cria `sales`, `counters`, `fiscalsettings`, `productfiscals` e o índice único de `clientRef`).
 - Vendas: testar uma impressão real na térmica (layout 80 mm pelo navegador).
 - NFC-e: contratar Focus NFe, cadastrar certificado A1 + CSC no painel, NCM de cada produto com o contador, testar em homologação. Conferir na homologação: valores como texto ("10.00") e ausência de troco/CEST no envio.

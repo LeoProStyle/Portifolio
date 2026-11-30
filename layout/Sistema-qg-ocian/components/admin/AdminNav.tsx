@@ -2,12 +2,13 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { FileText, Package, Wallet, CreditCard } from "lucide-react";
+import { Building2, FileText, Package, Wallet, CreditCard } from "lucide-react";
 
 const LINKS = [
   { href: "/admin", label: "Produtos", icon: Package, exact: true },
   { href: "/admin/fechamentos", label: "Fechamentos", icon: CreditCard },
   { href: "/admin/despesas", label: "Despesas", icon: Wallet },
+  { href: "/admin/empresas", label: "Empresas", icon: Building2 },
   { href: "/admin/cupons", label: "Cupons", icon: FileText },
 ];
 
@@ -15,8 +16,8 @@ const LINKS = [
 export function AdminNav() {
   const pathname = usePathname();
   return (
-    <nav aria-label="Admin" className="-mx-4 overflow-x-auto px-4 [scrollbar-width:none] sm:mx-0 sm:px-0">
-      <div className="inline-flex min-w-full gap-1 rounded-2xl border border-line bg-surface p-1 sm:min-w-0">
+    <nav aria-label="Admin">
+      <div className="flex flex-wrap gap-1 rounded-2xl border border-line bg-surface p-1 sm:inline-flex sm:flex-nowrap">
         {LINKS.map(({ href, label, icon: Icon, exact }) => {
           const active = exact ? pathname === href : pathname.startsWith(href);
           return (

@@ -7,6 +7,7 @@ import { Product } from "../models/Product";
 import { DailyRegister } from "../models/DailyRegister";
 import { CardClosing } from "../models/CardClosing";
 import { Expense } from "../models/Expense";
+import { Company } from "../models/Company";
 import { Invoice } from "../models/Invoice";
 import { Sale } from "../models/Sale";
 import { Counter } from "../models/Counter";
@@ -17,7 +18,7 @@ type Syncable = { createCollection(): Promise<unknown>; syncIndexes(): Promise<u
 
 async function main() {
   const conn = await connectDB();
-  const all: Syncable[] = [Product, DailyRegister, CardClosing, Expense, Invoice, Sale, Counter, FiscalSettings, ProductFiscal];
+  const all: Syncable[] = [Product, DailyRegister, CardClosing, Expense, Company, Invoice, Sale, Counter, FiscalSettings, ProductFiscal];
   for (const m of all) {
     await m.createCollection().catch(() => undefined);
     await m.syncIndexes();

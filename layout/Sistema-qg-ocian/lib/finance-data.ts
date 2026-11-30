@@ -1,6 +1,7 @@
 /**
  * Consultas e planilhas do financeiro (servidor). As rotas em app/api/finance só validam e chamam daqui.
  */
+import { listCompanies } from "./company-data";
 import { connectDB } from "./db";
 import { formatMonth, formatWeekdayShort, monthRange, todayKey } from "./date";
 import { EXPENSE_PAYMENT_LABELS, EXPENSE_TYPE_LABELS, buildClosingRows, sumBy } from "./finance";
@@ -134,7 +135,7 @@ export async function getInvoicesMonth(month: string, kind?: InvoiceKind): Promi
   const { from, to } = monthRange(month);
   await connectDB();
   const filter = { issueDate: { $gte: from, $lte: to }, ...(kind ? { kind } : {}) };
-  const [docs, emitters, last] = await Promise.all([
+  const [docs, emitters, last, companies] = await Promise.all([
     Invoice.find(filter).sort({ issueDate: -1, issueTime: -1 }).lean<InvoiceRecord[]>(),
     // último cadastro de cada emitente, para preencher o formulário
     Invoice.aggregate<{ emitter: PartyDTO }>([
@@ -144,11 +145,13 @@ export async function getInvoicesMonth(month: string, kind?: InvoiceKind): Promi
       { $limit: 300 },
     ]),
     Invoice.findOne().sort({ updatedAt: -1 }).select({ recipient: 1 }).lean<Pick<InvoiceRecord, "recipient">>(),
+    listCompanies(),
   ]);
   return {
     month,
     invoices: docs.map(toInvoiceDTO),
     emitters: emitters.map((e) => toPartyDTO(e.emitter)),
+    companies,
     lastRecipient: last ? toPartyDTO(last.recipient) : null,
   };
 }

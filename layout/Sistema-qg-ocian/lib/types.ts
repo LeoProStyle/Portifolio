@@ -174,11 +174,21 @@ export interface InvoiceDTO {
   notes: string;
 }
 
+/** Empresa cadastrada (de quem a loja compra). */
+export interface CompanyDTO {
+  id: string;
+  name: string;
+  /** CNPJ sem máscara. */
+  doc: string;
+}
+
 export interface InvoicesResponse {
   month: string;
   invoices: InvoiceDTO[];
   /** Emitentes já usados (para preencher o formulário). */
   emitters: PartyDTO[];
+  /** Empresas cadastradas em Admin → Empresas. */
+  companies: CompanyDTO[];
   /** Último destinatário usado (dados da loja). */
   lastRecipient: PartyDTO | null;
 }

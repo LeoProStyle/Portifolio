@@ -5,6 +5,7 @@ import {
   UFS,
   cleanDoc,
   isValidAccessKey,
+  isValidCNPJ,
   isValidDoc,
   itemTotalCents,
   onlyDigits,
@@ -89,6 +90,11 @@ const Party = z.object({
   uf: z.enum(UFS, "UF inválida"),
   cep: digits("CEP", 8).optional().default(""),
   phone: z.string().trim().transform(onlyDigits).refine((v) => v === "" || (v.length >= 6 && v.length <= 14), "Telefone inválido").optional().default(""),
+});
+
+export const CompanyInput = z.object({
+  name: z.string().trim().min(1, "Informe o nome da empresa").max(60, "Nome muito longo"),
+  doc: z.string().trim().transform(cleanDoc).refine(isValidCNPJ, "CNPJ inválido"),
 });
 
 const InvoiceItem = z.object({
