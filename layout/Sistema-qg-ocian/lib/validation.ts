@@ -118,7 +118,7 @@ export const InvoiceInput = z
     kind: z.enum(["fiscal", "nao_fiscal"], "Tipo inválido"),
     model: z.enum(["55", "65"], "Modelo inválido"),
     series: z.number().int().min(0).max(999, "Série vai até 999"),
-    number: z.number().int().min(1, "Informe o número").max(999_999_999, "Número muito alto"),
+    number: z.number().int().min(0, "Número inválido").max(999_999_999, "Número muito alto").optional().default(0), // 0 = automático
     issueDate: DateKey,
     issueTime: z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/, "Hora inválida").optional().default("00:00"),
     natOp: z.string().trim().min(1, "Informe a natureza da operação").max(60).optional().default("VENDA"),
@@ -144,7 +144,7 @@ export const InvoiceInput = z
     }
     if (inv.accessKey) {
       const k = parseAccessKey(inv.accessKey);
-      if (k && (k.model !== inv.model || k.series !== inv.series || k.number !== inv.number || (inv.emitter.doc && k.emitterDoc !== inv.emitter.doc.padStart(14, "0")))) {
+      if (k && (k.model !== inv.model || k.series !== inv.series || (inv.number !== 0 && k.number !== inv.number) || (inv.emitter.doc && k.emitterDoc !== inv.emitter.doc.padStart(14, "0")))) {
         ctx.addIssue({ code: "custom", path: ["accessKey"], message: "A chave de acesso não confere com modelo/série/número/CNPJ do emitente" });
       }
     }

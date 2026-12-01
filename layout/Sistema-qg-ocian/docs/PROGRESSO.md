@@ -3,7 +3,7 @@
 > **Documento vivo de acompanhamento.** Ler ANTES de qualquer tarefa e atualizar DEPOIS de cada uma.
 > Regra: marcar `[x]` só quando a tarefa estiver feita **e verificada** (build/teste/tela conferida).
 
-**Última atualização:** 2026-11-30
+**Última atualização:** 2026-12-01
 **Fase atual:** Fases 1–4 + Financeiro (4F) em produção (informado pelo usuário em 2026-11-17, produtos reais cadastrados) · Fase 5 (Vendas) implementada localmente, aguardando publicação
 **Próximo passo:** publicar a Fase 5 → `npm run db:init` no banco da loja → (quando for usar o fiscal) conta na Focus NFe + token de homologação
 
@@ -66,6 +66,8 @@ AUTH_SECRET=                    # ⚠️ hoje tem 8 caracteres — trocar por 32
 **`expenses`** — `date`, `type despesa|cartao|suprimento`, `category`, `description`, `supplier`, `amountCents`, `paymentMethod`, `installments` (cartão = sempre crédito), `notes`
 
 **`invoices`** — `kind fiscal|nao_fiscal`, `model 55|65`, `series`, `number`, `issueDate`, `issueTime`, `natOp`, `accessKey` (opcional), `cNF`, `emitter`/`recipient` (doc, nome, IE, CRT/indIEDest, endereço com código IBGE), `items[]` (código, EAN, NCM, CEST, CFOP, unidade, qtd 4 casas, unitário, total), `payments[]` (tPag + valor), `totalCents`, `notes`
+- Número opcional: em branco, o sistema usa o próximo da sequência (`counters`, chave `invoice`) e pula se a empresa já tiver esse número; com chave de acesso, usa o da chave. Editar em branco mantém o atual.
+- Nota simples: um item só (`mercadoria`, qtd 1, valor da nota), igual ao `docs/ref` (`simpleInvoiceItem` / `isSimpleInvoice`).
 - Cupom fiscal é único por emitente+modelo+série+número (409). Soma dos pagamentos tem de ser igual ao total.
 - XML: `lib/fiscal.ts` → `buildInvoiceXml`. Campos fixos (tpAmb=2, tpNF, idDest… iguais ao XML de referência) em `XML_FIXED`. Chave de acesso: a informada (validada) ou calculada com DV módulo 11. Aceita CNPJ alfanumérico.
 
@@ -145,6 +147,7 @@ tests/core.test.ts   # vitest
 - [x] 4F.8 Verificado: 41 testes unitários ✅ · e2e da API 35 checagens ✅ · lint ✅ · tsc ✅ · build ✅ · telas em 1280px e 390px ✅
 
 - [x] 4F.9 Empresas (`/admin/empresas`): cadastrar, editar, apagar e buscar; CNPJ validado e sem repetição. No cupom, o seletor "Empresa cadastrada" preenche nome e CNPJ (e IE/endereço, se já houver nota dela)
+- [x] 4F.10 Cupom simplificado: tipo, empresa (puxa CNPJ), valor, data e pagamento. Número automático; itens, chave, modelo, endereço e destinatário ficam em "Mais opções" (opcional)
 
 ### Fase 5 — Vendas + cupom (implementada localmente)
 > Design: [specs/2026-11-17-vendas-design.md](superpowers/specs/2026-11-17-vendas-design.md) · Plano: [plans/2026-11-17-vendas.md](superpowers/plans/2026-11-17-vendas.md)
@@ -183,6 +186,7 @@ tests/core.test.ts   # vitest
 | 2026-11-17 | Fase 5 desenhada e planejada: caixa em `/vendas` (coleção `sales`), seletor Não fiscal/Fiscal, comprovante 80 mm, NFC-e via provedor (Focus NFe) atrás de interface, configuração fiscal em `/vendas/config` (só dono). Outras abas não mudam | Decisões do usuário: só a aba Vendas; caminho B (provedor) após comparar com emissão direta; dados fiscais dentro de Vendas; sem desconto na v1. Só documentação |
 | 2026-11-17 | **Fase 5 implementada:** caixa, pagamento dividido/troco, comprovante 80 mm, Vendas do dia, cancelamento (staff só no dia; NFC-e com motivo ≥ 15 e até 30 min), Configuração fiscal, provedor Focus NFe + simulado. Preço sempre do banco; `clientRef` evita venda dupla; "Tentar de novo" consulta o provedor antes de reenviar. Única mudança fora de Vendas: tirada a etiqueta "BREVE" do menu | 77 testes ✅ · e2e 31/31 ✅ · lint/tsc/build ✅ · telas 1280/390 ✅. Revisão final achou e corrigiu: cancelar venda com NFC-e "sem resposta" agora confirma no provedor e cancela a nota lá também. Campos da Focus conferidos na doc oficial (troco, PIS/COFINS e CEST não constam do schema → não enviados) |
 | 2026-11-30 | **Empresas no Admin** (nome + CNPJ) e seleção no cupom. Abas do Admin passam a quebrar linha no celular (a 5ª aba escondia "Cupons") | 83 testes (6 novos) ✅ · e2e da API 15/15 em MongoDB local temporário ✅ · lint/tsc/build ✅ · telas 1440px e 390px ✅ |
+| 2026-12-01 | **Cupom simplificado**: só empresa + valor da nota, número automático, o resto recolhido em "Mais opções". Notas detalhadas antigas continuam abrindo com os itens | 91 testes (8 novos, XML com as mesmas tags e o mesmo item do `docs/ref`) ✅ · e2e da API 13/13 em MongoDB local temporário ✅ · lint/tsc/build ✅ · telas 390px e 1280px ✅ |
 
 ## 7. Pendências / dúvidas em aberto
 - Financeiro: rodar `npm run db:init` uma vez no banco da loja para criar as coleções `cardclosings`, `expenses` e `invoices` com os índices (o índice único de cupom fiscal depende disso).

@@ -54,7 +54,7 @@ export function InvoicesAdmin() {
 
   /** Duplicar: abre um cupom novo com o mesmo emitente, itens e pagamento (compras que se repetem). */
   const duplicate = (inv: InvoiceDTO) => {
-    setEditing({ ...inv, id: "", number: inv.number + 1, accessKey: "", issueDate: todayKey() });
+    setEditing({ ...inv, id: "", number: 0, accessKey: "", issueDate: todayKey() });
     setFormOpen(true);
   };
 

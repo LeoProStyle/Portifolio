@@ -186,6 +186,18 @@ export function itemTotalCents(item: Pick<InvoiceItemDTO, "qty" | "unitCents">):
   return Math.round(item.qty * item.unitCents);
 }
 
+/** Item único da nota simples (só o valor), igual ao XML de referência. */
+export function simpleInvoiceItem(totalCents: number): Omit<InvoiceItemDTO, "totalCents"> {
+  return { code: "", ean: "", description: "mercadoria", ncm: "00000000", cest: "0000000", cfop: "", unit: "un", qty: 1, unitCents: totalCents };
+}
+
+/** A nota tem só o valor, sem itens discriminados? */
+export function isSimpleInvoice(items: Omit<InvoiceItemDTO, "totalCents">[]): boolean {
+  if (items.length !== 1) return false;
+  const base = simpleInvoiceItem(items[0].unitCents);
+  return (Object.keys(base) as (keyof typeof base)[]).every((k) => items[0][k] === base[k]);
+}
+
 /* ---------------- XML ---------------- */
 
 export function escapeXml(value: string | number): string {

@@ -2,7 +2,7 @@ import { handler, json, queryOf, requireAdmin } from "@/lib/api";
 import { connectDB } from "@/lib/db";
 import { getInvoicesMonth } from "@/lib/finance-data";
 import { randomCNF } from "@/lib/fiscal";
-import { duplicateInvoiceError, saveInvoiceData } from "@/lib/invoices";
+import { saveInvoiceData, writeInvoice } from "@/lib/invoices";
 import { toInvoiceDTO } from "@/lib/serializers";
 import { InvoiceFilter, InvoiceInput } from "@/lib/validation";
 import { Invoice } from "@/models/Invoice";
@@ -20,10 +20,6 @@ export const POST = handler(async (req: Request) => {
   await requireAdmin();
   const data = saveInvoiceData(InvoiceInput.parse(await req.json()), randomCNF());
   await connectDB();
-  try {
-    const doc = await Invoice.create(data);
-    return json({ invoice: toInvoiceDTO(doc.toObject()) }, 201);
-  } catch (err) {
-    throw duplicateInvoiceError(err);
-  }
+  const doc = await writeInvoice(data, (d) => Invoice.create(d));
+  return json({ invoice: toInvoiceDTO(doc.toObject()) }, 201);
 });
