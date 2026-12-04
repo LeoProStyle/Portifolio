@@ -3,7 +3,7 @@
 > **Documento vivo de acompanhamento.** Ler ANTES de qualquer tarefa e atualizar DEPOIS de cada uma.
 > Regra: marcar `[x]` só quando a tarefa estiver feita **e verificada** (build/teste/tela conferida).
 
-**Última atualização:** 2026-12-01
+**Última atualização:** 2026-12-03
 **Fase atual:** Fases 1–4 + Financeiro (4F) em produção (informado pelo usuário em 2026-11-17, produtos reais cadastrados) · Fase 5 (Vendas) implementada localmente, aguardando publicação
 **Próximo passo:** publicar a Fase 5 → `npm run db:init` no banco da loja → (quando for usar o fiscal) conta na Focus NFe + token de homologação
 
@@ -139,7 +139,7 @@ tests/core.test.ts   # vitest
 ### Fase 4F — Financeiro no Admin ✅
 - [x] 4F.1 Abas internas do Admin: Produtos · Fechamentos · Despesas · Cupons (`app/admin/layout.tsx`); `/api/finance` só do dono (`ADMIN_PREFIXES`)
 - [x] 4F.2 Fechamentos diários da maquininha: débito/crédito/PIX/voucher + taxas, total, líquido, diferença x Saída; não aceita dia futuro
-- [x] 4F.3 Exportar fechamentos em Excel (.xlsx) com linha **TOTAL** (fórmula SOMA)
+- [x] 4F.3 Exportar fechamentos em Excel (.xlsx) com linha **TOTAL** (fórmula SOMA) — colunas: Data, Dia, Débito, Crédito, PIX, Voucher, Total maquininha, Observação (Taxas/Líquido/Anotado na Saída/Diferença retiradas a pedido em 2026-12-03; continuam na tela)
 - [x] 4F.4 Despesas / cartão de crédito (parcelas) / suprimentos com categoria e fornecedor (sugestões), filtro por tipo e mês
 - [x] 4F.5 Exportar despesas em Excel com TOTAL + resumo por tipo
 - [x] 4F.6 Cupons fiscais e não fiscais: emitente (com "já cadastrado" e busca de CEP → endereço + código IBGE), destinatário (padrão QG Ocian), itens, pagamentos, chave de acesso que preenche o formulário, duplicar cupom
@@ -187,6 +187,7 @@ tests/core.test.ts   # vitest
 | 2026-11-17 | **Fase 5 implementada:** caixa, pagamento dividido/troco, comprovante 80 mm, Vendas do dia, cancelamento (staff só no dia; NFC-e com motivo ≥ 15 e até 30 min), Configuração fiscal, provedor Focus NFe + simulado. Preço sempre do banco; `clientRef` evita venda dupla; "Tentar de novo" consulta o provedor antes de reenviar. Única mudança fora de Vendas: tirada a etiqueta "BREVE" do menu | 77 testes ✅ · e2e 31/31 ✅ · lint/tsc/build ✅ · telas 1280/390 ✅. Revisão final achou e corrigiu: cancelar venda com NFC-e "sem resposta" agora confirma no provedor e cancela a nota lá também. Campos da Focus conferidos na doc oficial (troco, PIS/COFINS e CEST não constam do schema → não enviados) |
 | 2026-11-30 | **Empresas no Admin** (nome + CNPJ) e seleção no cupom. Abas do Admin passam a quebrar linha no celular (a 5ª aba escondia "Cupons") | 83 testes (6 novos) ✅ · e2e da API 15/15 em MongoDB local temporário ✅ · lint/tsc/build ✅ · telas 1440px e 390px ✅ |
 | 2026-12-01 | **Cupom simplificado**: só empresa + valor da nota, número automático, o resto recolhido em "Mais opções". Notas detalhadas antigas continuam abrindo com os itens | 91 testes (8 novos, XML com as mesmas tags e o mesmo item do `docs/ref`) ✅ · e2e da API 13/13 em MongoDB local temporário ✅ · lint/tsc/build ✅ · telas 390px e 1280px ✅ |
+| 2026-12-03 | Planilha de fechamentos sem as colunas Taxas, Líquido, Anotado na Saída e Diferença (a tela não mudou) | 91 testes ✅ · lint/tsc ✅ · planilha gerada e conferida (cabeçalho, TOTAL, filtro e título em A–H) ✅ |
 
 ## 7. Pendências / dúvidas em aberto
 - Financeiro: rodar `npm run db:init` uma vez no banco da loja para criar as coleções `cardclosings`, `expenses` e `invoices` com os índices (o índice único de cupom fiscal depende disso).

@@ -36,7 +36,7 @@ export async function closingsSheet(month: string): Promise<Buffer> {
   const data = rows
     .filter((r) => r.closing)
     .reverse()
-    .map(({ date, closing: c, saidaCents }) => ({
+    .map(({ date, closing: c }) => ({
       date,
       weekday: formatWeekdayShort(date).split(",")[0],
       debit: c!.debitCents,
@@ -44,10 +44,6 @@ export async function closingsSheet(month: string): Promise<Buffer> {
       pix: c!.pixCents,
       voucher: c!.voucherCents,
       total: c!.totalCents,
-      fees: c!.feesCents,
-      net: c!.totalCents - c!.feesCents,
-      saida: saidaCents ?? 0,
-      diff: c!.totalCents - (saidaCents ?? 0),
       notes: c!.notes,
     }));
   return buildSheet({
@@ -62,10 +58,6 @@ export async function closingsSheet(month: string): Promise<Buffer> {
       { header: "PIX", key: "pix", type: "money", total: true, width: 14 },
       { header: "Voucher", key: "voucher", type: "money", total: true, width: 14 },
       { header: "Total maquininha", key: "total", type: "money", total: true, width: 18 },
-      { header: "Taxas", key: "fees", type: "money", total: true, width: 12 },
-      { header: "Líquido", key: "net", type: "money", total: true, width: 16 },
-      { header: "Anotado na Saída", key: "saida", type: "money", total: true, width: 18 },
-      { header: "Diferença", key: "diff", type: "money", total: true, width: 14 },
       { header: "Observação", key: "notes", width: 40 },
     ],
     rows: data,
