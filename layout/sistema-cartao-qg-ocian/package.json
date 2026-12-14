@@ -1,0 +1,47 @@
+{
+  "name": "cartao-qg-ocian",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "eslint",
+    "typecheck": "next typegen && tsc --noEmit",
+    "test": "vitest run",
+    "gerar:segredo": "node -p \"require(crypto).randomBytes(32).toString(base64)\"",
+    "configurar": "tsx --conditions=react-server --env-file-if-exists=.env.local scripts/configurar.ts",
+    "banco:teste": "tsx scripts/banco-teste.mts"
+  },
+  "dependencies": {
+    "@better-auth/mongo-adapter": "^1.7.30",
+    "@vercel/functions": "^4.0.0",
+    "aws4fetch": "^1.0.20",
+    "better-auth": "^1.7.30",
+    "jsqr": "^1.4.0",
+    "mongodb": "^7.10.0",
+    "next": "16.5.1",
+    "qrcode": "^1.5.4",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "server-only": "^0.0.1",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@tailwindcss/turbopack": "4.3.3",
+    "@types/node": "^24.19.5",
+    "@types/qrcode": "^1.5.6",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "eslint": "^10",
+    "eslint-config-next": "16.5.1",
+    "mongodb-memory-server": "^12.0.0",
+    "tailwindcss": "4.3.3",
+    "tsx": "^4.23.15",
+    "typescript": "^5",
+    "vitest": "^5.1.2"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}

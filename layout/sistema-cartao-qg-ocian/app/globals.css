@@ -1,0 +1,86 @@
+@import "tailwindcss";
+
+/* Visual provisório: troque as cores da marca aqui quando a logo chegar. */
+@theme {
+  --color-fundo: #e6f1f3;
+  --color-papel: #ffffff;
+  --color-tinta: #102f3a;
+  --color-suave: #4a6670;
+  --color-linha: #c3d7dc;
+  --color-erro: #a3241b;
+
+  /* Geladinho de R$ 10: maracujá */
+  --color-g10: #ffc93c;
+  --color-g10-suco: #d9480f;
+  /* Geladinho de R$ 8: goiaba */
+  --color-g8: #ff9c9c;
+  --color-g8-suco: #b0123b;
+
+  --font-sans: var(--fonte-texto), sans-serif;
+  --font-titulo: var(--fonte-titulo), sans-serif;
+}
+
+:root {
+  color-scheme: light;
+}
+
+body {
+  background: var(--color-fundo);
+  color: var(--color-tinta);
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--font-titulo);
+  font-weight: 800;
+  line-height: 1.05;
+  text-wrap: balance;
+}
+
+:focus-visible {
+  outline: 3px solid var(--color-tinta);
+  outline-offset: 2px;
+}
+
+button:not(:disabled),
+summary {
+  cursor: pointer;
+}
+
+dialog::backdrop {
+  background: rgb(16 47 58 / 0.7);
+}
+
+@layer components {
+  .botao {
+    @apply inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-tinta px-5 font-semibold text-white transition-opacity hover:opacity-90 disabled:opacity-50;
+  }
+  .botao-claro {
+    @apply inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border-2 border-tinta/25 bg-papel px-5 font-semibold text-tinta transition-colors hover:border-tinta disabled:opacity-50;
+  }
+  .campo {
+    @apply mt-1 block min-h-12 w-full rounded-xl border-2 border-linha bg-papel px-4 text-base text-tinta placeholder:text-suave focus:border-tinta;
+  }
+  .painel {
+    @apply rounded-2xl bg-papel p-5;
+  }
+}
+
+/* O selo novo enche de baixo para cima. */
+@keyframes encher {
+  from {
+    transform: scaleY(0);
+  }
+}
+.suco {
+  transform-box: fill-box;
+  transform-origin: bottom;
+  animation: encher 0.5s ease-out backwards;
+  animation-delay: calc(var(--i) * 45ms);
+}
+@media (prefers-reduced-motion: reduce) {
+  .suco {
+    animation: none;
+  }
+}
