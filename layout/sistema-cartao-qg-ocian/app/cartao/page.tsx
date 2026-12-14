@@ -20,7 +20,7 @@ export default async function MeuCartao() {
   const codigo = usuario.codigo ?? "";
   const [saldos, movimentos, imagens, qr] = await Promise.all([
     buscarSaldos(usuario.id),
-    listarMovimentos({ clienteId: usuario.id }, 10),
+    listarMovimentos({ clienteId: usuario.id }, 10), 
     getImagens(),
     // Endereço do painel: a câmera comum do celular do gestor também abre.
     QRCode.toString(`${urlDoSite()}/gestor/cliente/${codigo}`, { type: "svg", margin: 1 }),
