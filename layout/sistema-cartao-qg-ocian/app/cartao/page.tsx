@@ -7,6 +7,7 @@ import { CartaoFidelidade, Voucher } from "@/components/cartao-fidelidade";
 import { LinhaHistorico } from "@/components/historico";
 import { Marca } from "@/components/marca";
 import { MeuId } from "@/components/meu-id";
+import { clientePodePedir } from "@/features/clientes/repositorio";
 import { PRODUTO_IDS } from "@/features/fidelidade/regras";
 import { buscarSaldos, listarMovimentos } from "@/features/fidelidade/repositorio";
 import { getImagens } from "@/features/marca/repositorio";
@@ -18,12 +19,13 @@ export const metadata: Metadata = { title: "Meu cartão" };
 export default async function MeuCartao() {
   const usuario = await exigirCliente();
   const codigo = usuario.codigo ?? "";
-  const [saldos, movimentos, imagens, qr] = await Promise.all([
+  const [saldos, movimentos, imagens, qr, podePedir] = await Promise.all([
     buscarSaldos(usuario.id),
     listarMovimentos({ clienteId: usuario.id }, 10), 
     getImagens(),
     // Endereço do painel: a câmera comum do celular do gestor também abre.
     QRCode.toString(`${urlDoSite()}/gestor/cliente/${codigo}`, { type: "svg", margin: 1 }),
+    clientePodePedir(usuario.id),
   ]);
 
   return (
@@ -39,6 +41,11 @@ export default async function MeuCartao() {
         </nav>
       </header>
       <h1 className="pt-2 text-4xl break-words">Oi, {usuario.name.split(" ")[0]}</h1>
+      {podePedir && (
+        <Link href="/pedido" className="botao w-full text-lg">
+          Realizar pedido
+        </Link>
+      )}
       <MeuId svg={qr} codigo={codigo} />
       {PRODUTO_IDS.map((id) => (
         <Voucher key={id} produto={id} saldo={saldos[id]} />

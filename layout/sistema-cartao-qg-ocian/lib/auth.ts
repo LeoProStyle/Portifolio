@@ -6,6 +6,7 @@ import { nextCookies } from "better-auth/next-js";
 import { MARCA } from "@/config/marca";
 import { sortearCodigoLivre } from "@/features/clientes/repositorio";
 import { apagarDadosDoCliente } from "@/features/fidelidade/repositorio";
+import { apagarPedidosDoCliente } from "@/features/pedidos/repositorio";
 import { getDb, getMongo } from "./db";
 import { exigir, urlDoSite } from "./env";
 
@@ -21,6 +22,8 @@ function criarAuth() {
         // input: false impede que alguém se cadastre já como gestor.
         papel: { type: "string", required: false, defaultValue: "cliente", input: false },
         codigo: { type: "string", required: false, input: false },
+        // Só o gestor libera; o cliente não consegue se dar essa permissão.
+        podePedir: { type: "boolean", required: false, defaultValue: false, input: false },
       },
       deleteUser: {
         enabled: true,
@@ -29,7 +32,10 @@ function criarAuth() {
             throw new APIError("FORBIDDEN", { message: "A conta do gestor não pode ser apagada aqui." });
           }
         },
-        afterDelete: async (user) => apagarDadosDoCliente(user.id),
+        afterDelete: async (user) => {
+          await apagarDadosDoCliente(user.id);
+          await apagarPedidosDoCliente(user.id);
+        },
       },
     },
     databaseHooks: {

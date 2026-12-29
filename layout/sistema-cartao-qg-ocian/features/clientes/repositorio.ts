@@ -11,9 +11,18 @@ type UsuarioDoc = {
   papel: string;
   codigo: string;
   createdAt: Date;
+  /** Liberado pelo gestor: mostra o botão "Realizar pedido" no cartão. */
+  podePedir?: boolean;
 };
 
-export type Cliente = { id: string; nome: string; email: string; codigo: string; desde: Date };
+export type Cliente = {
+  id: string;
+  nome: string;
+  email: string;
+  codigo: string;
+  desde: Date;
+  podePedir: boolean;
+};
 
 const usuarios = () => getDb().collection<UsuarioDoc>("user");
 
@@ -23,6 +32,7 @@ const paraCliente = (u: UsuarioDoc): Cliente => ({
   email: u.email,
   codigo: u.codigo,
   desde: u.createdAt,
+  podePedir: u.podePedir === true,
 });
 
 export async function criarIndicesClientes() {
@@ -81,3 +91,22 @@ export async function procurarClientes(termo: string, limite = 30) {
 }
 
 export const contarClientes = () => usuarios().countDocuments({ papel: "cliente" });
+
+export async function definirPodePedir(clienteId: string, podePedir: boolean) {
+  if (!ObjectId.isValid(clienteId)) return false;
+  const { matchedCount } = await usuarios().updateOne(
+    { _id: new ObjectId(clienteId), papel: "cliente" },
+    { $set: { podePedir } },
+  );
+  return matchedCount > 0;
+}
+
+/** Consulta direto no banco: a permissão vale na hora em que o gestor muda. */
+export async function clientePodePedir(clienteId: string) {
+  if (!ObjectId.isValid(clienteId)) return false;
+  const doc = await usuarios().findOne(
+    { _id: new ObjectId(clienteId), papel: "cliente" },
+    { projection: { podePedir: 1 } },
+  );
+  return doc?.podePedir === true;
+}

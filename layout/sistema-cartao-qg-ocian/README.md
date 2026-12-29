@@ -21,6 +21,16 @@ Sem o Atlas, dá para testar com `npm run banco:teste` em outro terminal. Os dad
 
 Esqueceu a senha do gestor? Rode `npm run configurar` de novo com o mesmo email.
 
+## Pedidos pelo site
+
+1. Em `/gestor/cardapio`, cadastre os sabores de R$ 10 e de R$ 8 e marque quais estão disponíveis.
+2. Na tela do cliente, toque em "Liberar pedidos". Só os liberados veem o botão "Realizar pedido".
+3. Quando chega um pedido, o menu "Pedidos" mostra o número e o painel apita (o som só toca depois
+   do primeiro clique na página).
+4. Ao entregar, toque em "Marcar como entregue": os selos entram no cartão do cliente sozinhos.
+
+O andamento do projeto fica em `docs/PROGRESSO.md`.
+
 ## No balcão
 
 Cada cliente recebe um ID de 5 números, que aparece no topo do cartão dele. O gestor digita o ID em

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { CartaoFidelidade } from "@/components/cartao-fidelidade";
+import { PermissaoPedido } from "@/components/gestao-pedidos";
 import { LinhaHistorico, descrever, formatarData } from "@/components/historico";
 import { BotaoEstornar, Lancador } from "@/components/lancador";
 import { RedefinirSenha } from "@/components/redefinir-senha";
@@ -67,6 +68,7 @@ export default async function PaginaCliente({ params }: PageProps<"/gestor/clien
           <p className="mt-2">Nenhum lançamento ainda.</p>
         )}
       </section>
+      <PermissaoPedido clienteId={cliente.id} podePedir={cliente.podePedir} />
       <RedefinirSenha clienteId={cliente.id} />
     </main>
   );

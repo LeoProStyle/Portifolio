@@ -8,6 +8,7 @@ import { ObjectId } from "mongodb";
 import { criarIndicesClientes } from "@/features/clientes/repositorio";
 import { definirSenha } from "@/features/clientes/senha";
 import { criarIndicesFidelidade } from "@/features/fidelidade/repositorio";
+import { criarIndicesPedidos } from "@/features/pedidos/repositorio";
 import { getAuth } from "@/lib/auth";
 import { getDb, getMongo } from "@/lib/db";
 import { variaveisFaltando } from "@/lib/env";
@@ -18,6 +19,7 @@ async function principal() {
 
   await criarIndicesClientes();
   await criarIndicesFidelidade();
+  await criarIndicesPedidos();
   console.log("Banco pronto.");
 
   const terminal = createInterface({ input: process.stdin, output: process.stdout });
